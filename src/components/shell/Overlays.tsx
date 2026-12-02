@@ -194,7 +194,10 @@ function DealDrawer({ id, onClose }: { id: string; onClose: () => void }) {
 
 /* ---------------- customer ---------------- */
 function CustomerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
-  const { s, dispatch, setOpen } = useStore();
+  const { s, dispatch, setOpen, toast } = useStore();
+  const [addingProfile, setAddingProfile] = useState(false);
+  const [profile, setProfile] = useState({ tag: "", desc: "", type: "Machines" as PumpType, lastRefurb: today(), months: "6" });
+  const [profileError, setProfileError] = useState("");
   const c = s.customers.find((x) => x.id === id);
   if (!c) return null;
   const deals = s.deals.filter((d) => d.customerId === id);
@@ -242,11 +245,42 @@ function CustomerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
         </dd>
       </dl>
       <Sub>Service reviews</Sub>
+      {!addingProfile ? (
+        <button className="btn sm" style={{ marginBottom: 10 }} onClick={() => setAddingProfile(true)}>Add service profile</button>
+      ) : (
+        <form style={{ display: "grid", gap: 10, marginBottom: 12 }} onSubmit={(e) => {
+          e.preventDefault();
+          const tag = profile.tag.trim();
+          const desc = profile.desc.trim();
+          const months = Number(profile.months);
+          if (!tag || !desc || !profile.lastRefurb || !Number.isInteger(months) || months < 1 || months > 120) {
+            setProfileError("Enter a reference, description, review date and an interval from 1 to 120 months.");
+            return;
+          }
+          if (c.pumps.some((p) => p.tag.toLowerCase() === tag.toLowerCase())) {
+            setProfileError("That service reference is already on this customer.");
+            return;
+          }
+          dispatch({ t: "addServiceProfile", customerId: id, profile: { tag, desc, type: profile.type, lastRefurb: profile.lastRefurb, months } });
+          setAddingProfile(false);
+          setProfile({ tag: "", desc: "", type: "Machines", lastRefurb: today(), months: "6" });
+          setProfileError("");
+          toast("Service profile added.");
+        }}>
+          <Field label="Service reference"><input className="inp" value={profile.tag} onChange={(e) => setProfile({ ...profile, tag: e.target.value })} required /></Field>
+          <Field label="Equipment or work description"><input className="inp" value={profile.desc} onChange={(e) => setProfile({ ...profile, desc: e.target.value })} required /></Field>
+          <Field label="Work category"><select className="inp" value={profile.type} onChange={(e) => setProfile({ ...profile, type: e.target.value as PumpType })}>{PUMP_TYPES.map((type) => <option key={type}>{type}</option>)}</select></Field>
+          <Field label="Last review date"><input className="inp" type="date" max={today()} value={profile.lastRefurb} onChange={(e) => setProfile({ ...profile, lastRefurb: e.target.value })} required /></Field>
+          <Field label="Review interval in months"><input className="inp" type="number" min="1" max="120" step="1" value={profile.months} onChange={(e) => setProfile({ ...profile, months: e.target.value })} required /></Field>
+          {profileError && <span className="err" role="alert">{profileError}</span>}
+          <div style={{ display: "flex", gap: 8 }}><button className="btn sm gold" type="submit">Save profile</button><button className="btn sm" type="button" onClick={() => { setAddingProfile(false); setProfileError(""); }}>Cancel</button></div>
+        </form>
+      )}
       {c.pumps.length === 0 && <Empty>No service reviews on record yet.</Empty>}
       <ul style={{ display: "grid", gap: 9 }}>
         {c.pumps.map((p) => {
           const next = nextRefurb(p);
-          const used = Math.min(1, daysBetween(p.lastRefurb, today()) / Math.max(1, daysBetween(p.lastRefurb, next)));
+          const used = Math.max(0, Math.min(1, daysBetween(p.lastRefurb, today()) / Math.max(1, daysBetween(p.lastRefurb, next))));
           const left = daysBetween(today(), next);
           return (
             <li key={p.tag} style={{ background: "var(--well)", borderRadius: 13, padding: "11px 13px" }}>

@@ -4,7 +4,7 @@ import { JOB_STAGES, ME, probOf, seed, stageOf } from "./data";
 import { addDays, iso, today } from "./format";
 import { contactOf, playDay } from "./outreach";
 import { partsFor } from "./pumps";
-import type { AudienceKey, CalEvent, Campaign, CampaignStep, Customer, Deal, DealStatus, Job, Segment, State } from "./types";
+import type { AudienceKey, CalEvent, Campaign, CampaignStep, Customer, Deal, DealStatus, Job, Pump, Segment, State } from "./types";
 
 type NewDeal = Pick<Deal, "title" | "customerId" | "value" | "service" | "pumpType" | "urgency" | "source"> & { closesIn: number };
 type NewCustomer = Pick<Customer, "contact" | "role" | "company" | "segment" | "town" | "phone" | "email"> & Partial<Pick<Customer, "source">>;
@@ -14,6 +14,7 @@ type Action =
   | { t: "move"; id: string; to: DealStatus; pos?: number; who?: string }
   | { t: "addDeal"; deal: Deal }
   | { t: "addCustomer"; customer: Customer }
+  | { t: "addServiceProfile"; customerId: string; profile: Pump }
   | { t: "star"; id: string }
   | { t: "log"; text: string; customerId?: string; dealId?: string }
   | { t: "advance"; id: string }
@@ -94,6 +95,12 @@ function reduce(s: State, a: Action): State {
       };
     case "addCustomer":
       return { ...s, customers: [a.customer, ...s.customers], activity: log(s, `added ${a.customer.company}`, a.customer.id) };
+    case "addServiceProfile":
+      return {
+        ...s,
+        customers: s.customers.map((c) => c.id === a.customerId ? { ...c, pumps: [...c.pumps, a.profile] } : c),
+        activity: log(s, `added service profile ${a.profile.tag}`, a.customerId),
+      };
     case "star":
       return { ...s, customers: s.customers.map((c) => (c.id === a.id ? { ...c, starred: !c.starred } : c)) };
     case "log":
@@ -225,7 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const j = localStorage.getItem(KEY);
       if (j) {
         const p = JSON.parse(j) as State;
-        if (p.seedDay === today()) st = p; // a fresh demo every day, so dates never go stale
+        if (p.seedDay) st = p;
       }
     } catch {}
     raw({ t: "set", state: st ?? seed() });

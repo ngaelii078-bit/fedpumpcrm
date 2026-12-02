@@ -22,6 +22,6 @@ npm run demo     # serves out/ locally
 - `TASTE.md` design brief and guardrails
 
 ## Good to know
-- Dates move with today and the demo reseeds each day. The reset button in the left rail does it on demand.
+- Sample dates are set when the demo is first opened. Changes stay in this browser until its storage is cleared or the reset button in the left rail is used.
 - Changes are saved in the browser only. There is no backend and no login.
 - Calls, WhatsApp, email and reminders are logged in the demo and never sent.

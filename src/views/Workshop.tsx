@@ -77,7 +77,7 @@ export default function Workshop() {
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-              <div style={{ display: "grid", gap: 5, background: "var(--well)", borderRadius: 12, padding: 14 }}><span className="small muted">Service category</span><b>{job.pumpType}</b></div>
+              <div style={{ display: "grid", gap: 5, background: "var(--well)", borderRadius: 12, padding: 14 }}><span className="small muted">Service</span><b>{deal?.service ?? job.pumpType}</b></div>
               <div style={{ display: "grid", gap: 5, background: "var(--well)", borderRadius: 12, padding: 14 }}><span className="small muted">Work area</span><b>{job.machine}</b></div>
               <div style={{ display: "grid", gap: 5, background: "var(--well)", borderRadius: 12, padding: 14 }}><span className="small muted">Planned date</span><b>{fmtDay(job.due)}</b></div>
               <div style={{ display: "grid", gap: 5, background: "var(--well)", borderRadius: 12, padding: 14 }}><span className="small muted">Opportunity value, excl. VAT</span><b>{deal ? zar(deal.value) : "—"}</b></div>

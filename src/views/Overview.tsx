@@ -34,9 +34,10 @@ export default function Overview() {
     const ds = open.filter((d) => d.status === st.id);
     return { ...st, count: ds.length, value: sum(ds) };
   });
-  const mixTotal = mix.reduce((a, m) => a + m.value, 0) || 1;
+  const mixTotal = mix.reduce((a, m) => a + m.value, 0);
   /* shares that always add up to 100 */
   const share = (() => {
+    if (!mixTotal) return mix.map(() => 0);
     const raw = mix.map((m) => (m.value / mixTotal) * 100);
     const out = raw.map(Math.floor);
     let left = 100 - out.reduce((a, b) => a + b, 0);
@@ -112,7 +113,7 @@ export default function Overview() {
           </div>
           <div className="segbar" style={{ margin: "14px 0 12px" }} role="img" aria-label={mix.map((m, i) => `${m.name} ${share[i]}%`).join(", ")}>
             {mix.map((m, i) => {
-              const p = (m.value / mixTotal) * 100;
+              const p = mixTotal ? (m.value / mixTotal) * 100 : 0;
               return <span key={m.id} style={{ width: `${p}%`, background: m.dot }} title={`${m.name}: ${zar(m.value)}`}>{p > 9 ? `${share[i]}%` : ""}</span>;
             })}
           </div>
@@ -149,7 +150,7 @@ export default function Overview() {
         <Panel className="ov-due" title="Service reviews coming due" sub="next 75 days" actions={<button className="btn sm" onClick={() => setOpen({ k: "newCampaign", audience: "due" })}><Send size={14} /> Email all</button>}>
           <ul style={{ display: "grid", gap: 4 }}>
             {due.slice(0, 5).map(({ c, p, next, left }) => (
-              <li key={p.tag} className="rowlink" style={{ cursor: "default" }}>
+              <li key={`${c.id}-${p.tag}`} className="rowlink" style={{ cursor: "default" }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="mono clip">{p.tag}</span>
                   <span className="small muted clip">{c.company}. {left < 0 ? `Overdue since ${fmtDay(next)}` : `Due ${fmtDay(next)}`}</span>

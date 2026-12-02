@@ -82,7 +82,7 @@ export function buildAudience(s: Slim, key: AudienceKey, seg: Segment | "All" = 
     const cs = s.customers.filter((c) => seg === "All" || c.segment === seg);
     if (key === "due")
       all = cs.filter((c) => c.pumps.length && daysBetween(today(), dueOf(nextPump(c))) <= 60).map((c) => rec(c.id, { pump: nextPump(c).tag }));
-    if (key === "quiet") all = cs.filter((c) => c.pumps.length && daysBetween(c.lastContact, today()) >= 7).map((c) => rec(c.id, { pump: nextPump(c).tag }));
+    if (key === "quiet") all = cs.filter((c) => daysBetween(c.lastContact, today()) >= 7).map((c) => rec(c.id, { pump: nextPump(c)?.tag }));
     if (key === "lost") all = cs.filter((c) => lastLost(s, c.id)).map((c) => rec(c.id, { quote: lastLost(s, c.id).id }));
   }
   const out = all.filter((r) => contactOf(s, r.id)?.out).length;
