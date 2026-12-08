@@ -239,9 +239,9 @@ const submersible: PartDef[] = [
 ];
 
 export const PUMPS: Record<PumpType, PartDef[]> = {
-  Machines: multistage,
-  Fabrication: slurry,
-  Repairs: submersible,
+  Domestic: multistage,
+  International: slurry,
+  Freight: submersible,
 };
 
 const KEY: Record<string, Condition> = { o: "reuse", r: "recondition", x: "replace" };

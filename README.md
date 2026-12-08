@@ -1,6 +1,6 @@
-# Rebotech Engineering CRM demo
+# LexBridge Group CRM demo
 
-Demo CRM for Rebotech Engineering, an engineering and fabrication workshop in Kempton Park. Everything in it is sample data.
+Demo CRM for LexBridge Group, an independent logistics brokerage. Everything in it is sample data.
 
 ## Show it
 Double click `Start demo.bat`. It opens in the browser.
