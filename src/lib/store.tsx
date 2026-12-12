@@ -113,7 +113,7 @@ function reduce(s: State, a: Action): State {
       return {
         ...s,
         jobs: s.jobs.map((x) => (x.id === j.id ? { ...x, done } : x)),
-        activity: log(s, done === 6 ? `completed ${j.id}; invoice remains a draft` : `completed ${name} on ${j.id}`, j.customerId, undefined, "TM"),
+        activity: log(s, done === 6 ? `completed ${j.id}` : `completed ${name} on ${j.id}`, j.customerId, undefined, "TM"),
       };
     }
     case "pay":

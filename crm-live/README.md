@@ -1,0 +1,11 @@
+# LexBridge CRM capture foundation
+
+This is a separate, incomplete implementation for testing approved-staff authentication and real customer/enquiry capture. It is not a replacement for the existing CRM, and must not be deployed for real company data until the checks below are complete. The original CRM and its preview are unchanged.
+
+The source uses Supabase Auth with the publishable key and user session, membership-scoped reads and versioned record RPCs. It has no demo-data fallback or public registration. An administrator must invite staff and provision organization membership. Create a dedicated Supabase project, apply the migrations in `../crm-live-backend/migrations`, configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`, and install the dependencies with `npm install`. Do not put a secret or service-role key in this application.
+
+For invitations and password resets, configure the production origin as the Supabase Auth Site URL and add `<production-origin>/?auth=setup` to its redirect allow-list. When inviting an approved staff member, use that same redirect URL so they can set their own password. The login form sends reset requests to that URL; the page accepts only an authenticated invitation/recovery session and does not expose an account-creation form. Configure an email provider for production Auth messages and test invitation, expiry and password recovery end to end before use.
+
+**Not yet validated:** dependency installation, build, login, invitation, password recovery, session refresh, membership revocation, row-level security, and end-to-end persistence have not been tested against a real Supabase project. Website enquiry intake, the CRM's existing pipeline, operations and other workflows, pagination beyond the first 100 records, edit/delete and conflict-resolution UI, backup and deployment are not implemented here. Treat uncertain save outcomes carefully: reload and check for a record before retrying.
+
+Before real use, test anonymous denial, access isolation across organizations, access revocation, session expiry and concurrent changes; complete the outstanding workflows and website enquiry delivery, verify backup/restore, and conduct a security review. See `../crm-live-backend/README.md` for provisioning and backend limitations.

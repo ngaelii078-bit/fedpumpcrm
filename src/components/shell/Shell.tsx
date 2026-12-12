@@ -5,12 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import Lenis from "lenis";
 import {
-  Banknote, Bell, CalendarDays, ChartColumn, Factory, Globe, Inbox, KanbanSquare, LayoutDashboard, Mail, Menu, Reply,
+  Bell, CalendarDays, ChartColumn, Factory, Globe, Inbox, KanbanSquare, LayoutDashboard, Mail, Menu, Reply,
   MessageCircle, Moon, Phone, Plus, RotateCcw, Search, Send, Siren, Sun, Upload, Users, Wrench,
 } from "lucide-react";
 import { ME, stageOf } from "@/lib/data";
-import { ago, daysBetween, downloadCsv, fmtDay, today, zarK } from "@/lib/format";
-import { VAT, isOpen, useStore } from "@/lib/store";
+import { ago, daysBetween, downloadCsv, fmtDay, today } from "@/lib/format";
+import { isOpen, useStore } from "@/lib/store";
 import { Avatar, Empty, reduced, useIso } from "../ui/bits";
 import { Overlays } from "./Overlays";
 import { lenisTop, setLenis } from "./lenis";
@@ -22,7 +22,6 @@ const NAV = [
   { href: "/outreach/", label: "Outreach", icon: Send },
   { href: "/schedule/", label: "Schedule", icon: CalendarDays },
   { href: "/workshop/", label: "Operations", icon: Factory },
-  { href: "/finance/", label: "Finance", icon: Banknote },
   { href: "/reports/", label: "Reports", icon: ChartColumn },
 ];
 const DOCK = ["/", "/pipeline/", "/customers/", "/workshop/"].map((h) => NAV.find((n) => n.href === h)!);
@@ -141,8 +140,6 @@ function BellPop({ push }: { push: (h: string) => void }) {
       out.push({ k: j.id, icon: <Wrench size={16} />, a: `${j.id} due ${j.due === t ? "today" : "tomorrow"}`, b: `${j.title}, ${j.done} of 6 stages`, go: () => push("/workshop/#" + j.id) }));
     const waiting = s.replies.filter((m) => !m.done);
     if (waiting.length) out.push({ k: "rep", icon: <Reply size={16} />, a: `${waiting.length} outreach ${waiting.length === 1 ? "reply" : "replies"} waiting`, b: "Aim to answer within 5 minutes", go: () => push("/outreach/") });
-    const od = s.invoices.filter((i) => i.status === "Overdue");
-    if (od.length) out.push({ k: "od", icon: <Banknote size={16} />, a: `${od.length} invoices overdue`, b: `${zarK(od.reduce((a, i) => a + i.amount * VAT, 0))} incl. VAT`, go: () => push("/finance/") });
     return out;
   }, [s, customer, setOpen, push]);
   return (
@@ -164,6 +161,12 @@ function BellPop({ push }: { push: (h: string) => void }) {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  if (path === "/login" || path === "/login/") return <>{children}</>;
+  return <DashboardShell>{children}</DashboardShell>;
+}
+
+function DashboardShell({ children }: { children: ReactNode }) {
   const { s, ready, setOpen, open, reset } = useStore();
   const router = useRouter();
   const path = norm(usePathname());

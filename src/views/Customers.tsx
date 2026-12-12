@@ -48,7 +48,7 @@ export default function Customers() {
   const pumps = s.customers.reduce((a, c) => a + c.pumps.length, 0);
 
   const csv = () => downloadCsv(`lexbridge-customers-${today()}.csv`, [
-    ["Company", "Contact", "Role", "Industry", "Town", "Phone", "Email", "Open value", "Next review"],
+    ["Company", "Contact", "Role", "Industry", "Town", "Telephone", "Email", "Open value", "Next review"],
     ...rows.map(({ c, open, next }) => [c.company, c.contact, c.role, c.segment, c.town, c.phone, c.email, open, next ? `${next.p.tag} ${fmtDay(next.d)}` : ""]),
   ]);
 
@@ -92,6 +92,7 @@ export default function Customers() {
               <div style={{ minWidth: 0 }}>
                 <h2 style={{ fontSize: 16.5, fontWeight: 600 }}>{c.company}</h2>
                 <p className="small muted">{c.contact}, {c.role}</p>
+                <p className="small muted">Telephone: {c.phone}</p>
               </div>
               <div className="box">
                 <div><div className="small dim">Open quotes</div><b className="display" style={{ fontWeight: 600 }}>{open ? zar(open) : "None"}</b></div>
@@ -115,12 +116,13 @@ export default function Customers() {
       ) : (
         <div className="panel scrollx" style={{ padding: 6 }} ref={grid}>
           <table className="tbl" style={{ minWidth: 860 }}>
-            <thead><tr><th>Company</th><th>Contact</th><th>Industry</th><th>Town</th><th>Last contact</th><th>Next review</th><th className="r">Open quotes</th></tr></thead>
+            <thead><tr><th>Company</th><th>Contact</th><th>Telephone</th><th>Industry</th><th>Town</th><th>Last contact</th><th>Next review</th><th className="r">Open quotes</th></tr></thead>
             <tbody>
               {rows.map(({ c, open, next, left }) => (
                 <tr key={c.id} data-click onClick={() => setOpen({ k: "customer", id: c.id })}>
                   <td><button style={{ fontWeight: 600 }} onClick={(e) => { e.stopPropagation(); setOpen({ k: "customer", id: c.id }); }}>{c.company}</button></td>
                   <td>{c.contact}<span className="small muted" style={{ display: "block" }}>{c.role}</span></td>
+                  <td className="muted">{c.phone}</td>
                   <td className="muted">{c.segment}</td><td className="muted">{c.town}</td><td className="muted">{relDay(c.lastContact)}</td>
                   <td>{next ? <><span className="mono">{next.p.tag}</span><span className="small" style={{ display: "block", color: left < 0 ? "var(--bad)" : "var(--ink-2)" }}>{left < 0 ? "Overdue" : fmtSoon(next.d)}</span></> : "None"}</td>
                   <td className="r">{open ? zarK(open) : "None"}</td>

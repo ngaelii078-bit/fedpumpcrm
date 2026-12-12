@@ -19,7 +19,7 @@ export const ME = TEAM[0];
 
 export const STAGES: { id: Stage; name: string; prob: number; dot: string }[] = [
   { id: "enquiry", name: "Enquiry", prob: 0.15, dot: "#8FC1EE" },
-  { id: "inspect", name: "Assessment", prob: 0.4, dot: "#EDB771" },
+  { id: "inspect", name: "SVA", prob: 0.4, dot: "#EDB771" },
   { id: "quoted", name: "Quoted", prob: 0.6, dot: "#F07F58" },
   { id: "po", name: "PO pending", prob: 0.9, dot: "#F3F0E9" },
 ];

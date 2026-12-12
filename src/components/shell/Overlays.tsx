@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { CalendarPlus, Check, Factory, FileText, Mail, MessageCircle, Phone, Search, Siren, Star, User, Wrench, X } from "lucide-react";
 import { EVENT_KINDS, ME, PUMP_TYPES, SEGMENTS, SERVICES, STAGES, TEAM, probOf, stageOf } from "@/lib/data";
 import { ago, daysBetween, fmtDay, fmtFull, fmtSoon, relDay, today, zar, zarK } from "@/lib/format";
-import { VAT, isOpen, nextRefurb, sum, useStore } from "@/lib/store";
+import { isOpen, nextRefurb, sum, useStore } from "@/lib/store";
 import { AUDIENCES, buildAudience, stepsFor } from "@/lib/outreach";
 import { Paper } from "@/views/OutreachBits";
 import type { AudienceKey, CalEvent, Campaign, Customer, Deal, EventKind, PumpType, Segment, Service, Source, Urgency } from "@/lib/types";
@@ -202,7 +202,6 @@ function CustomerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   if (!c) return null;
   const deals = s.deals.filter((d) => d.customerId === id);
   const open = deals.filter(isOpen);
-  const owing = s.invoices.filter((i) => i.customerId === id && (i.status === "Sent" || i.status === "Overdue")).reduce((a, i) => a + i.amount * VAT, 0);
   return (
     <Drawer
       label={c.company}
@@ -226,15 +225,15 @@ function CustomerDrawer({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
         <button className={"iconbtn " + (c.starred ? "on" : "")} aria-pressed={c.starred} aria-label="Star customer" onClick={() => dispatch({ t: "star", id })}><Star size={16} fill={c.starred ? "currentColor" : "none"} /></button>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginTop: 18 }}>
-        {[["Open quotes", zarK(sum(open))], ["Won to date", zarK(sum(deals.filter((d) => d.status === "won")))], ["Owing, incl. VAT", zarK(owing)]].map(([k, v]) => (
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 8, marginTop: 18 }}>
+        {[["Open quotes", zarK(sum(open))], ["Won to date", zarK(sum(deals.filter((d) => d.status === "won")))]].map(([k, v]) => (
           <div key={k} style={{ background: "var(--well)", borderRadius: 13, padding: "10px 12px" }}>
             <div className="small muted">{k}</div><div className="display" style={{ fontWeight: 600, fontSize: 17 }}>{v}</div>
           </div>
         ))}
       </div>
       <dl style={{ display: "grid", gridTemplateColumns: "110px 1fr", rowGap: 8, fontSize: 13.5, marginTop: 18 }}>
-        <dt className="muted">Phone</dt><dd className="mono">{c.phone}</dd>
+        <dt className="muted">Telephone</dt><dd className="mono">{c.phone}</dd>
         <dt className="muted">Email</dt><dd style={{ overflowWrap: "anywhere" }}>{c.email}</dd>
         <dt className="muted">Last contact</dt><dd>{relDay(c.lastContact)}</dd>
         <dt className="muted">Customer since</dt><dd>{fmtFull(c.since)}</dd>
@@ -400,7 +399,7 @@ function NewCustomer({ onClose }: { onClose: () => void }) {
             <Field label="Role"><input className="inp" value={f.role} onChange={up("role")} placeholder="Logistics manager" /></Field>
             <Field label="Company" error={err.company}><input className="inp" value={f.company} onChange={up("company")} /></Field>
             <Field label="Industry"><select className="inp" value={f.segment} onChange={up("segment")}>{SEGMENTS.map((x) => <option key={x}>{x}</option>)}</select></Field>
-            <Field label="Phone" error={err.phone}><input className="inp" inputMode="tel" value={f.phone} onChange={up("phone")} /></Field>
+            <Field label="Telephone" error={err.phone}><input className="inp" inputMode="tel" value={f.phone} onChange={up("phone")} /></Field>
             <Field label="Email"><input className="inp" type="email" value={f.email} onChange={up("email")} /></Field>
             <Field label="Town" full><input className="inp" value={f.town} onChange={up("town")} placeholder="Boksburg" /></Field>
           </div>
@@ -585,7 +584,7 @@ function SearchBox({ onClose }: { onClose: () => void }) {
     const t = q.trim().toLowerCase();
     const out: { key: string; icon: ReactNode; a: string; b: string; go: () => void }[] = [];
     const hit = (...x: string[]) => x.some((v) => v.toLowerCase().includes(t));
-    for (const [n, href] of [["Overview", "/"], ["Pipeline", "/pipeline/"], ["Customers", "/customers/"], ["Outreach", "/outreach/"], ["Schedule", "/schedule/"], ["Operations", "/workshop/"], ["Finance", "/finance/"], ["Reports", "/reports/"]])
+    for (const [n, href] of [["Overview", "/"], ["Pipeline", "/pipeline/"], ["Customers", "/customers/"], ["Outreach", "/outreach/"], ["Schedule", "/schedule/"], ["Operations", "/workshop/"], ["Reports", "/reports/"]])
       if (!t || hit(n)) out.push({ key: href, icon: <FileText size={16} />, a: n, b: "Page", go: () => { onClose(); router.push(href); } });
     s.customers.filter((c) => t && hit(c.contact, c.company, c.town, c.segment, ...c.pumps.map((p) => p.tag))).slice(0, 5).forEach((c: Customer) =>
       out.push({ key: c.id, icon: <User size={16} />, a: c.company, b: `${c.contact}, ${c.town}`, go: () => setOpen({ k: "customer", id: c.id }) }));
